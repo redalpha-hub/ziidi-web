@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#315c50">
+  <meta name="description" content="A private, offline-first NSE Kenya stock tracker.">
+  <title>Ziidi Trader</title>
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./app.css">
+  <script src="./vendor/ocr/tesseract.min.js" defer></script>
+  <script src="./db.js" defer></script>
+  <script src="./data.js" defer></script>
+  <script src="./calculations.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand-row">
+      <img class="brand-icon" src="./assets/icon.svg" alt="" width="42" height="42">
+      <div>
+        <h1>Ziidi Trader</h1>
+        <p>NSE Kenya · saved data stays on this device</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <p id="offline-status" class="offline-status" role="status" aria-live="polite">
+        Checking offline readiness…
+      </p>
+      <button id="install-app" type="button" class="quiet-button" hidden>Install app</button>
+      <label class="theme-control">Appearance
+        <select id="theme-choice" aria-label="Color theme">
+          <option value="light">Soft light</option>
+          <option value="dark">Soft dark</option>
+        </select>
+      </label>
+      <div class="text-controls" aria-label="Text size">
+        <button id="text-smaller" type="button" aria-label="Decrease text size">A−</button>
+        <span id="text-size" aria-live="polite">18px</span>
+        <button id="text-larger" type="button" aria-label="Increase text size">A+</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Main pages" role="tablist">
+      <button id="tab-home" type="button" role="tab" aria-selected="true" aria-controls="page-home" data-page="home">Overview</button>
+      <button id="tab-input" type="button" role="tab" aria-selected="false" aria-controls="page-input" data-page="input">Add data</button>
+      <button id="tab-prices" type="button" role="tab" aria-selected="false" aria-controls="page-prices" data-page="prices">Prices &amp; trends</button>
+      <button id="tab-portfolio" type="button" role="tab" aria-selected="false" aria-controls="page-portfolio" data-page="portfolio">Portfolio</button>
+      <button id="tab-calculator" type="button" role="tab" aria-selected="false" aria-controls="page-calculator" data-page="calculator">Calculator</button>
+      <button id="tab-evidence" type="button" role="tab" aria-selected="false" aria-controls="page-evidence" data-page="evidence">Bid / offer</button>
+      <button id="tab-weekend" type="button" role="tab" aria-selected="false" aria-controls="page-weekend" data-page="weekend">Weekend report</button>
+      <button id="tab-rules" type="button" role="tab" aria-selected="false" aria-controls="page-rules" data-page="rules">Rules</button>
+      <button id="tab-learn" type="button" role="tab" aria-selected="false" aria-controls="page-learn" data-page="learn">Learn</button>
+      <button id="tab-experiment" type="button" role="tab" aria-selected="false" aria-controls="page-experiment" data-page="experiment">Experiment</button>
+      <button id="tab-backup" type="button" role="tab" aria-selected="false" aria-controls="page-backup" data-page="backup">Backup</button>
+    </nav>
+  </header>
+
+  <main>
+    <div id="app-message" class="app-message" role="status" aria-live="polite" hidden></div>
+    <section id="page-home" class="page" role="tabpanel" aria-labelledby="tab-home">
+      <div class="welcome-card">
+        <p class="eyebrow">YOUR PRIVATE STOCK NOTEBOOK</p>
+        <h2>Make sense of the data you have.</h2>
+        <p>Enter or import information you trust. Prices, dates, and sources stay on this device. Missing information is never guessed.</p>
+        <button type="button" class="primary-button" data-go="input">Add your first data</button>
+      </div>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Offline by design</h3>
+          <p>After the app shell is cached, your saved records and analysis work without an internet connection.</p>
+        </article>
+        <article class="card">
+          <h3>Clear about evidence</h3>
+          <p>Each record keeps its source and date. Old, missing, and conflicting information stays visible.</p>
+        </article>
+        <article class="card">
+          <h3>Private storage</h3>
+          <p>Your data is stored in this browser on this device. Export a backup if you want to keep a separate copy.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="page-input" class="page" role="tabpanel" aria-labelledby="tab-input" hidden>
+      <h2>Add data</h2>
+      <p class="intro">All inputs share one local database. Review every row before saving; the source and date stay attached.</p>
+      <div class="card entry-card">
+        <h3>Type or paste daily prices</h3>
+        <p>One row per stock: <code>SCOM 33.50 -0.149%</code>. An optional date may follow the change: <code>SCOM 33.50 -0.149% 2026-12-30</code>.</p>
+        <label class="field-label" for="entry-date">Price date</label>
+        <input id="entry-date" type="date">
+        <label class="field-label" for="entry-text">Price rows</label>
+        <textarea id="entry-text" rows="8" spellcheck="false" placeholder="SCOM 33.50 -0.149%&#10;EQTY 42.00 0.50%"></textarea>
+        <button id="preview-text" type="button" class="primary-button">Review rows</button>
+        <p id="entry-feedback" class="feedback" aria-live="polite"></p>
+        <div id="entry-preview" class="table-wrap"></div>
+        <button id="save-text" type="button" class="primary-button" disabled>Save confirmed rows</button>
+      </div>
+      <div class="card entry-card">
+        <h3>CSV import</h3>
+        <p>Choose a local file, review the detected values, then confirm.</p>
+        <label class="field-label" for="csv-file">CSV file (up to 3 MB)</label>
+        <input id="csv-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+        <label class="field-label" for="csv-delimiter">Separator</label>
+        <select id="csv-delimiter">
+          <option value="auto">Detect automatically</option>
+          <option value=",">Comma</option>
+          <option value=";">Semicolon</option>
+          <option value="&#9;">Tab</option>
+        </select>
+        <label class="check-label"><input id="csv-has-header" type="checkbox" checked> First row contains column names</label>
+        <label class="field-label" for="csv-date">Fallback date (used if no date column)</label>
+        <input id="csv-date" type="date">
+        <div id="csv-mapping" class="csv-mapping"></div>
+        <button id="review-csv" type="button" class="quiet-button" disabled>Review CSV rows</button>
+        <p id="csv-feedback" class="feedback" aria-live="polite"></p>
+        <div id="csv-preview" class="table-wrap"></div>
+        <button id="save-csv" type="button" class="primary-button" disabled>Save confirmed CSV rows</button>
+      </div>
+      <div class="card entry-card">
+        <h3>Screenshot OCR</h3>
+        <p>Images are processed locally and are not saved. Check and edit every extracted price before saving.</p>
+        <label class="field-label" for="ocr-image">Choose screenshot (PNG, JPEG, or WebP; up to 8 MB)</label>
+        <input id="ocr-image" type="file" accept="image/png,image/jpeg,image/webp">
+        <img id="ocr-image-preview" alt="Selected screenshot preview" hidden>
+        <button id="run-ocr" type="button" class="quiet-button">Read screenshot offline</button>
+        <p id="ocr-status" class="feedback" aria-live="polite"></p>
+        <label class="field-label" for="ocr-text">OCR text (edit if needed)</label>
+        <textarea id="ocr-text" rows="8" spellcheck="false" placeholder="Recognized text appears here. You can also type it manually."></textarea>
+        <button id="review-ocr" type="button" class="primary-button">Review OCR values</button>
+      </div>
+      <div class="card entry-card">
+        <h3>Optional online prices</h3>
+        <p>Runs only when you press the button. The only enabled source is AFX Kwayisi, a public NSE mirror whose robots.txt allows access with a 60-second crawl delay (checked 2026-12-30). Other sources are disabled because their terms, robots rules, or access did not permit automated fetching.</p>
+        <p><a href="https://afx.kwayisi.org/nse/" target="_blank" rel="noopener noreferrer">Open AFX Kwayisi NSE page</a></p>
+        <label class="field-label" for="online-date">Date to use if the page has no trading date</label>
+        <input id="online-date" type="date">
+        <button id="fetch-online" type="button" class="quiet-button">Fetch online prices</button>
+        <p id="online-status" class="feedback" aria-live="polite">Online data is optional; the rest of the app works offline.</p>
+        <p>If browser CORS, network, or a changed page blocks fetching, copy the figures into typed entry or use CSV/OCR. Nothing is saved without the shared review and save button.</p>
+      </div>
+    </section>
+
+    <section id="page-prices" class="page" role="tabpanel" aria-labelledby="tab-prices" hidden>
+      <h2>Prices &amp; trends</h2>
+      <p class="intro">Saved observations only. Prices are never filled in when data is missing.</p>
+      <button id="refresh-prices" type="button" class="quiet-button">Refresh saved prices</button>
+      <div id="prices-summary" class="card-grid"></div>
+      <div id="trend-content"></div>
+      <div id="prices-table" class="table-wrap"></div>
+    </section>
+
+    <section id="page-portfolio" class="page" role="tabpanel" aria-labelledby="tab-portfolio" hidden>
+      <h2>Portfolio</h2>
+      <p class="intro">Holdings and calculations will use information you enter. This is record-keeping, not investment advice.</p>
+      <div class="card entry-card">
+        <h3>Record a holding</h3>
+        <label class="field-label" for="holding-ticker">Ticker</label>
+        <input id="holding-ticker" maxlength="10" autocomplete="off">
+        <label class="field-label" for="holding-quantity">Shares</label>
+        <input id="holding-quantity" type="number" min="0.000001" step="any">
+        <label class="field-label" for="holding-cost">Average cost per share (KES)</label>
+        <input id="holding-cost" type="number" min="0.000001" step="any">
+        <button id="save-holding" type="button" class="primary-button">Save holding</button>
+        <p id="holding-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <div id="portfolio-summary" class="card-grid"></div>
+      <div id="portfolio-table" class="table-wrap"></div>
+      <div class="card entry-card">
+        <h3>Record a dividend</h3>
+        <label class="field-label" for="dividend-ticker">Ticker</label>
+        <input id="dividend-ticker" maxlength="10">
+        <label class="field-label" for="dividend-date">Ex-dividend date</label>
+        <input id="dividend-date" type="date">
+        <label class="field-label" for="dividend-amount">Amount per share (KES)</label>
+        <input id="dividend-amount" type="number" min="0.000001" step="any">
+        <label class="field-label" for="dividend-source">Source</label>
+        <input id="dividend-source" maxlength="160" placeholder="Where you got this figure">
+        <button id="save-dividend" type="button" class="primary-button">Save dividend</button>
+        <p id="dividend-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <div id="dividend-table" class="table-wrap"></div>
+    </section>
+
+    <section id="page-calculator" class="page" role="tabpanel" aria-labelledby="tab-calculator" hidden>
+      <h2>Trading calculator</h2>
+      <p class="intro">Estimates use a 1.5% fee on each side and user-provided trade limits. These assumptions are unverified; extra levies may apply.</p>
+      <div class="card entry-card">
+        <label class="field-label" for="calc-side">Action</label>
+        <select id="calc-side"><option value="buy">Buy</option><option value="sell">Sell</option></select>
+        <label class="field-label" for="calc-shares">Shares</label>
+        <input id="calc-shares" type="number" min="0.000001" step="any">
+        <label class="field-label" for="calc-price">Price per share (KES)</label>
+        <input id="calc-price" type="number" min="0.000001" step="any">
+        <label class="field-label" for="calc-day-spent">Other trade value today, fees included (KES)</label>
+        <input id="calc-day-spent" type="number" min="0" step="any" value="0">
+        <button id="run-calculator" type="button" class="primary-button">Calculate</button>
+        <div id="calculator-result" class="feedback" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="page-evidence" class="page" role="tabpanel" aria-labelledby="tab-evidence" hidden>
+      <h2>Bid / offer evidence</h2>
+      <p class="intro">Quotes are stored only when you provide a source and date. Missing bid, offer, or spread values are never estimated.</p>
+      <div class="card entry-card">
+        <label class="field-label" for="quote-ticker">Ticker</label>
+        <input id="quote-ticker" maxlength="10">
+        <label class="field-label" for="quote-date">Checked date</label>
+        <input id="quote-date" type="date">
+        <label class="field-label" for="quote-bid">Bid (KES, optional)</label>
+        <input id="quote-bid" type="number" min="0.000001" step="any">
+        <label class="field-label" for="quote-offer">Offer (KES, optional)</label>
+        <input id="quote-offer" type="number" min="0.000001" step="any">
+        <label class="field-label" for="quote-spread">Spread (KES, optional)</label>
+        <input id="quote-spread" type="number" min="0.000001" step="any">
+        <label class="field-label" for="quote-source">Source</label>
+        <input id="quote-source" maxlength="160">
+        <button id="save-quote" type="button" class="primary-button">Save quote evidence</button>
+        <p id="quote-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <div id="quote-table" class="table-wrap"></div>
+    </section>
+
+    <section id="page-weekend" class="page" role="tabpanel" aria-labelledby="tab-weekend" hidden>
+      <h2>Weekend report</h2>
+      <p class="intro">Ranks only tickers with distinct saved dates. Conflicting dates are excluded; missing days are not filled.</p>
+      <div id="weekend-report" class="card-grid"></div>
+    </section>
+
+    <section id="page-rules" class="page" role="tabpanel" aria-labelledby="tab-rules" hidden>
+      <h2>Rules &amp; assumptions</h2>
+      <p class="intro">No rule is presented as verified without an official source. Records added here remain unverified and retain their source and checked date.</p>
+      <div class="card entry-card">
+        <label class="field-label" for="rule-key">Rule key (short identifier)</label>
+        <input id="rule-key" maxlength="30" placeholder="commission">
+        <label class="field-label" for="rule-text">Rule or assumption</label>
+        <textarea id="rule-text" rows="3"></textarea>
+        <label class="field-label" for="rule-source">Source</label>
+        <input id="rule-source" maxlength="160">
+        <label class="field-label" for="rule-date">Date checked</label>
+        <input id="rule-date" type="date">
+        <button id="save-rule" type="button" class="primary-button">Save as unverified</button>
+        <p id="rule-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <div id="rules-table" class="table-wrap"></div>
+    </section>
+
+    <section id="page-learn" class="page" role="tabpanel" aria-labelledby="tab-learn" hidden>
+      <h2>Learn</h2>
+      <p class="intro">Short explanations use your saved data when available. Any illustrative example is clearly labelled.</p>
+      <div id="learn-content" class="card-grid"></div>
+    </section>
+
+    <section id="page-experiment" class="page" role="tabpanel" aria-labelledby="tab-experiment" hidden>
+      <h2>Experiment</h2>
+      <p class="intro">Experiments are separate from facts and can only be evaluated against later real observations.</p>
+      <div class="card entry-card">
+        <h3>Try a simple experiment</h3>
+        <label class="field-label" for="experiment-ticker">Ticker with saved prices</label>
+        <input id="experiment-ticker" maxlength="10" autocomplete="off">
+        <label class="field-label" for="experiment-horizon">Check after this date</label>
+        <input id="experiment-horizon" type="date">
+        <button id="create-experiment" type="button" class="primary-button">Record experiment</button>
+        <p id="experiment-feedback" class="feedback" aria-live="polite"></p>
+      </div>
+      <div id="experiment-table" class="table-wrap"></div>
+    </section>
+
+    <section id="page-backup" class="page" role="tabpanel" aria-labelledby="tab-backup" hidden>
+      <h2>Backup</h2>
+      <p class="intro">Create or restore a local backup. Import is reviewed before any records are merged; existing holdings are never silently replaced.</p>
+      <button id="export-backup" type="button" class="primary-button">Export backup</button>
+      <label class="field-label" for="backup-file">Choose backup file</label>
+      <input id="backup-file" type="file" accept=".json,application/json">
+      <div id="backup-preview" class="card"></div>
+      <button id="import-backup" type="button" class="primary-button" disabled>Merge reviewed backup</button>
+      <p id="backup-feedback" class="feedback" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer>
+    <p>Ziidi Trader · Data is stored locally in this browser. Keep your own backup.</p>
+  </footer>
+</body>
+</html>

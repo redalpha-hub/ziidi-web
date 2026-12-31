@@ -115,5 +115,5 @@ Use original app icons and clearly labelled examples only.
   bundled JavaScript syntax checks pass; local OCR API, PNG/WASM/gzip assets,
   relative manifest, and static HTTP delivery were checked. No browser binary
   is available, so real install, IndexedDB CRUD, OCR recognition, offline reload,
-  and browser CORS behavior remain unverified. This project is staged for its
-  initial commit in its independent Git repository.
+  and browser CORS behavior remain unverified. The project is committed in its
+  independent Git repository as `2a4ab42`.

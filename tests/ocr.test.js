@@ -28,7 +28,7 @@ test("all OCR worker, wasm, and English language assets are local and cached", (
     assert.ok(fs.statSync(path.join(root, name)).size > 0, `${name} is empty`);
     assert.ok(serviceWorker.includes("./" + name), `${name} is not precached`);
   });
-  assert.ok(serviceWorker.includes("ziidi-trader-shell-v10"));
+  assert.ok(serviceWorker.includes("ziidi-trader-shell-v11"));
 });
 
 test("English data is a valid gzip file and wasm assets have the wasm signature", () => {

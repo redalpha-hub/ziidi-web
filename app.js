@@ -8,7 +8,7 @@
   var fontSize = 18;
   var previewRows = [];
   var previewSource = "text";
-  var requiredCache = "ziidi-trader-shell-v10";
+  var requiredCache = "ziidi-trader-shell-v11";
   var dbReady = window.ZiidiDB.open();
 
   function showOfflineState(message) {

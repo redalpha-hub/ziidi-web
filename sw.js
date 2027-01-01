@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "ziidi-trader-shell-v10";
+var CACHE_NAME = "ziidi-trader-shell-v11";
 var SHELL_PATHS = [
   "./",
   "./index.html",

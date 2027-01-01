@@ -1,6 +1,6 @@
 "use strict";
 
-var CACHE_NAME = "ziidi-trader-shell-v11";
+var CACHE_NAME = "ziidi-trader-shell-v12";
 var SHELL_PATHS = [
   "./",
   "./index.html",
@@ -19,6 +19,10 @@ var SHELL_PATHS = [
   "./vendor/ocr/core/tesseract-core-simd.wasm",
   "./vendor/ocr/core/tesseract-core-lstm.wasm",
   "./vendor/ocr/core/tesseract-core-simd-lstm.wasm",
+  "./vendor/ocr/core/tesseract-core-relaxedsimd.wasm.js",
+  "./vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js",
+  "./vendor/ocr/core/tesseract-core-relaxedsimd.wasm",
+  "./vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm",
   "./vendor/ocr/lang/4.0.0_best_int/eng.traineddata.gz",
   "./manifest.webmanifest",
   "./assets/icon.svg",

@@ -17,10 +17,14 @@ test("all OCR worker, wasm, and English language assets are local and cached", (
     "vendor/ocr/core/tesseract-core-simd.wasm.js",
     "vendor/ocr/core/tesseract-core-lstm.wasm.js",
     "vendor/ocr/core/tesseract-core-simd-lstm.wasm.js",
+    "vendor/ocr/core/tesseract-core-relaxedsimd.wasm.js",
+    "vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js",
     "vendor/ocr/core/tesseract-core.wasm",
     "vendor/ocr/core/tesseract-core-simd.wasm",
     "vendor/ocr/core/tesseract-core-lstm.wasm",
     "vendor/ocr/core/tesseract-core-simd-lstm.wasm",
+    "vendor/ocr/core/tesseract-core-relaxedsimd.wasm",
+    "vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm",
     "vendor/ocr/lang/4.0.0_best_int/eng.traineddata.gz"
   ];
   const serviceWorker = file("sw.js").toString("utf8");
@@ -28,7 +32,7 @@ test("all OCR worker, wasm, and English language assets are local and cached", (
     assert.ok(fs.statSync(path.join(root, name)).size > 0, `${name} is empty`);
     assert.ok(serviceWorker.includes("./" + name), `${name} is not precached`);
   });
-  assert.ok(serviceWorker.includes("ziidi-trader-shell-v11"));
+  assert.ok(serviceWorker.includes("ziidi-trader-shell-v12"));
 });
 
 test("English data is a valid gzip file and wasm assets have the wasm signature", () => {
@@ -39,7 +43,9 @@ test("English data is a valid gzip file and wasm assets have the wasm signature"
     "tesseract-core.wasm",
     "tesseract-core-simd.wasm",
     "tesseract-core-lstm.wasm",
-    "tesseract-core-simd-lstm.wasm"
+    "tesseract-core-simd-lstm.wasm",
+    "tesseract-core-relaxedsimd.wasm",
+    "tesseract-core-relaxedsimd-lstm.wasm"
   ].forEach((name) => {
     assert.deepEqual(
       Array.from(file("vendor/ocr/core/" + name).subarray(0, 4)),
